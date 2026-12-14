@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';" />
+  <title>404 - 页面走丢了</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================
+       1. 主题色彩变量（日间暖阳 vs 夜间深空）
+       ========================================== */
+    :root {
+      --bg-color: #f8fafc;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(251, 191, 36, 0.16), transparent 65%);
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: rgba(226, 232, 240, 0.95);
+      
+      /* 日间立体太阳配色 */
+      --planet-body: radial-gradient(circle at 32% 28%, #fef08a 0%, #f59e0b 48%, #ea580c 85%, #9a3412 100%);
+      --planet-shadow: 
+        inset -0.7em -0.7em 1.6em rgba(124, 45, 18, 0.45),
+        inset 0.4em 0.4em 1.1em rgba(254, 249, 195, 0.7),
+        0 0 3.2em rgba(245, 158, 11, 0.35),
+        0 1em 2.2em rgba(234, 88, 12, 0.2);
+      --ring-color: rgba(245, 158, 11, 0.42);
+      --satellite-color: #f59e0b;
+      --satellite-glow: 0 0 0.8rem #f59e0b;
+
+      --btn-primary-bg: #0f172a;
+      --btn-primary-text: #ffffff;
+      --btn-primary-hover: #1e293b;
+      --btn-sec-bg: rgba(255, 255, 255, 0.9);
+      --btn-sec-text: #334155;
+      --btn-sec-hover: #f1f5f9;
+      --menu-bg: rgba(255, 255, 255, 0.96);
+      --menu-hover: #f1f5f9;
+      --menu-active: rgba(245, 158, 11, 0.14);
+      --accent-color: #d97706;
+      --badge-bg: #f1f5f9;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #070b14;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(99, 102, 241, 0.18), transparent 65%);
+      --card-bg: rgba(15, 23, 42, 0.75);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(30, 41, 59, 0.95);
+
+      /* 夜间立体深空星球配色 */
+      --planet-body: radial-gradient(circle at 32% 28%, #a5b4fc 0%, #6366f1 45%, #4338ca 80%, #1e1b4b 100%);
+      --planet-shadow: 
+        inset -0.8em -0.8em 1.8em rgba(15, 23, 42, 0.8),
+        inset 0.4em 0.4em 1.1em rgba(199, 210, 254, 0.45),
+        0 0 3.8em rgba(99, 102, 241, 0.4),
+        0 1em 2.4em rgba(0, 0, 0, 0.6);
+      --ring-color: rgba(129, 140, 248, 0.42);
+      --satellite-color: #a5b4fc;
+      --satellite-glow: 0 0 0.9rem #818cf8;
+
+      --btn-primary-bg: #f8fafc;
+      --btn-primary-text: #0f172a;
+      --btn-primary-hover: #e2e8f0;
+      --btn-sec-bg: rgba(30, 41, 59, 0.85);
+      --btn-sec-text: #e2e8f0;
+      --btn-sec-hover: #334155;
+      --menu-bg: rgba(15, 23, 42, 0.95);
+      --menu-hover: rgba(30, 41, 59, 0.9);
+      --menu-active: rgba(129, 140, 248, 0.2);
+      --accent-color: #818cf8;
+      --badge-bg: rgba(30, 41, 59, 0.95);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-color);
+      background-image: var(--bg-glow);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3vh 4%;
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* ==========================================
+       2. 右上角控制按钮（语言切换 + 亮/暗模式）
+       ========================================== */
+    .top-bar {
+      position: fixed;
+      top: 2.2vh;
+      right: 2.5%;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .lang-picker {
+      position: relative;
+    }
+
+    .lang-btn {
+      height: 2.65rem;
+      padding: 0 0.88em;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 999rem;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42em;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0.4vh 1.8vh rgba(0, 0, 0, 0.08);
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
+    }
+    .lang-btn:hover {
+      transform: translateY(-0.08em);
+    }
+    .lang-btn svg {
+      width: 1.05em;
+      height: 1.05em;
+      opacity: 0.78;
+      flex-shrink: 0;
+    }
+    .lang-chevron {
+      transition: transform 0.18s ease;
+    }
+    .lang-picker.open .lang-chevron {
+      transform: rotate(180deg);
+    }
+
+    .lang-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      width: max-content;
+      min-width: 100%;
+      max-width: 88vw;
+      padding: 0.38rem;
+      border-radius: 0.85rem;
+      background: var(--menu-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 1.4vh 3.4vh rgba(0, 0, 0, 0.18);
+      z-index: 40;
+    }
+    .lang-picker.open .lang-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      animation: langMenuIn 0.14s ease-out;
+    }
+    @keyframes langMenuIn {
+      from { opacity: 0; transform: translateY(-0.3rem) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .lang-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.48em 0.68em;
+      border: none;
+      border-radius: 0.6rem;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: background-color 0.14s ease;
+    }
+    .lang-opt:hover {
+      background: var(--menu-hover);
+    }
+    .lang-opt.active {
+      background: var(--menu-active);
+    }
+
+    .lang-badge {
+      width: 1.8em;
+      height: 1.8em;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      background: var(--badge-bg);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .lang-opt.active .lang-badge {
+      background: var(--btn-primary-bg);
+      border-color: transparent;
+      color: var(--btn-primary-text);
+    }
+
+    .lang-opt-text {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+    .lang-opt-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-main);
+    }
+    .lang-opt-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.08rem;
+    }
+    .lang-opt-check {
+      width: 1.05em;
+      height: 1.05em;
+      color: var(--accent-color);
+      opacity: 0;
+      flex-shrink: 0;
+    }
+    .lang-opt.active .lang-opt-check {
+      opacity: 1;
+    }
+
+    .theme-btn {
+      width: 2.65rem;
+      height: 2.65rem;
+      font-size: 1rem;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 0.4vh 1.8vh rgba(0, 0, 0, 0.08);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, background-color 0.3s ease;
+    }
+    .theme-btn:hover {
+      transform: scale(1.08) rotate(10deg);
+    }
+    .theme-btn svg {
+      width: 1.2em;
+      height: 1.2em;
+    }
+
+    [data-theme="dark"] .icon-sun { display: none; }
+    [data-theme="light"] .icon-moon { display: none; }
+
+    /* ==========================================
+       3. 404 与 3D 立体星环太阳/星球（加大两侧间距）
+       ========================================== */
+    .container {
+      text-align: center;
+      max-width: min(34rem, 92%);
+      width: 100%;
+      z-index: 10;
+    }
+
+    .error-code {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* 拉大太阳与两侧数字 4 的间距，避免星环拥挤 */
+      gap: clamp(2.2rem, 6vw, 3.6rem);
+      margin-bottom: 2.8vh;
+      user-select: none;
+    }
+
+    .digit {
+      font-size: clamp(5.5rem, 18vw, 9rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, var(--text-main) 30%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 中间的立体星球容器 */
+    .planet-wrapper {
+      position: relative;
+      width: clamp(5.1rem, 15vw, 7.4rem);
+      height: clamp(5.1rem, 15vw, 7.4rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatPlanet 5s ease-in-out infinite;
+    }
+
+    .planet-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--planet-body);
+      box-shadow: var(--planet-shadow);
+      position: relative;
+      z-index: 2;
+      transition: background 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    .planet-core::before {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 18%;
+      width: 26%;
+      height: 16%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transform: rotate(-35deg);
+      filter: blur(0.15em);
+    }
+
+    .planet-ring {
+      position: absolute;
+      width: 150%;
+      height: 44%;
+      border: 2px solid var(--ring-color);
+      border-radius: 50%;
+      transform: rotate(-24deg);
+      z-index: 3;
+      pointer-events: none;
+      transition: border-color 0.5s ease;
+      clip-path: polygon(0 45%, 100% 45%, 100% 100%, 0 100%);
+    }
+
+    .planet-ring-back {
+      position: absolute;
+      width: 150%;
+      height: 44%;
+      border: 2px dashed var(--ring-color);
+      border-radius: 50%;
+      transform: rotate(-24deg);
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .orbit-track {
+      position: absolute;
+      width: 135%;
+      height: 135%;
+      border-radius: 50%;
+      animation: spinOrbit 10s linear infinite;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .satellite {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 0.65rem;
+      height: 0.65rem;
+      margin-left: -0.325rem;
+      margin-top: -0.325rem;
+      border-radius: 50%;
+      background: var(--satellite-color);
+      box-shadow: var(--satellite-glow);
+    }
+
+    @keyframes floatPlanet {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-0.8vh); }
+    }
+
+    @keyframes spinOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==========================================
+       4. 文案与对称按钮区
+       ========================================== */
+    h1 {
+      font-size: clamp(1.35rem, 4vw, 1.75rem);
+      font-weight: 700;
+      margin-bottom: 1vh;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 3.4vh;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5em;
+      min-width: 10.5em;
+      padding: 0.78em 1.5em;
+      border-radius: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn svg {
+      width: 1.15em;
+      height: 1.15em;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: 1px solid transparent;
+      box-shadow: 0 0.8vh 2vh rgba(15, 23, 42, 0.2);
+    }
+    .btn-primary:hover {
+      background: var(--btn-primary-hover);
+      transform: translateY(-0.15em);
+    }
+
+    .btn-secondary {
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(8px);
+    }
+    .btn-secondary:hover {
+      background: var(--btn-sec-hover);
+      transform: translateY(-0.15em);
+    }
+
+    @media (max-width: 640px) {
+      .actions { flex-direction: column; align-items: center; }
+      .btn { width: 72%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 右上角：语言下拉菜单 + 亮/暗模式切换 -->
+  <header class="top-bar">
+    <div id="langPicker" class="lang-picker">
+      <button id="langTrigger" type="button" class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="切换语言 / Switch Language" title="切换语言 / Switch Language">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span id="langLabel">中文</span>
+        <svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div id="langMenu" class="lang-menu" role="menu" aria-label="选择语言">
+        <button type="button" class="lang-opt" role="menuitemradio" aria-checked="false" data-lang="zh-CN">
+          <span class="lang-badge" aria-hidden="true">中</span>
+          <span class="lang-opt-text">
+            <span class="lang-opt-name">简体中文</span>
+            <span class="lang-opt-desc">Chinese</span>
+          </span>
+          <svg class="lang-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="lang-opt" role="menuitemradio" aria-checked="false" data-lang="en">
+          <span class="lang-badge" aria-hidden="true">EN</span>
+          <span class="lang-opt-text">
+            <span class="lang-opt-name">English</span>
+            <span class="lang-opt-desc">英语</span>
+          </span>
+          <svg class="lang-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <button id="themeToggle" type="button" class="theme-btn" aria-label="切换亮暗模式" title="切换亮/暗模式">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- 核心 404 区域 -->
+  <main class="container">
+    <!-- 404 数字 + 立体星环太阳/深空星球 -->
+    <div class="error-code" aria-hidden="true">
+      <span class="digit">4</span>
+      <div class="planet-wrapper">
+        <div class="planet-ring-back"></div>
+        <div class="planet-core"></div>
+        <div class="planet-ring"></div>
+        <div class="orbit-track">
+          <div class="satellite"></div>
+        </div>
+      </div>
+      <span class="digit">4</span>
+    </div>
+
+    <h1 id="errTitle">哎呀，这个页面走丢了</h1>
+    <p id="errDesc">您访问的页面可能已被移动、删除，或者暂时不可用。不妨回到主页重新出发。</p>
+
+    <!-- 底部对称按钮组 -->
+    <div class="actions">
+      <a href="./index.html" class="btn btn-primary" id="goHomeLink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span id="goHomeLabel">返回主页</span>
+      </a>
+      <button type="button" class="btn btn-secondary" id="goBackBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span id="goBackLabel">返回上一页</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('themeToggle');
+      const langPicker = document.getElementById('langPicker');
+      const langTrigger = document.getElementById('langTrigger');
+      const langMenu = document.getElementById('langMenu');
+      const langLabel = document.getElementById('langLabel');
+      const errTitle = document.getElementById('errTitle');
+      const errDesc = document.getElementById('errDesc');
+      const goHomeLabel = document.getElementById('goHomeLabel');
+      const goBackLabel = document.getElementById('goBackLabel');
+      const goBackBtn = document.getElementById('goBackBtn');
+      let manualTheme = null;
+
+      function detectLang() {
+        const list = (Array.isArray(navigator.languages) && navigator.languages.length > 0)
+          ? navigator.languages
+          : (navigator.language ? [navigator.language] : []);
+        for (let i = 0; i < list.length; i++) {
+          const s = String(list[i] || '').trim().toLowerCase();
+          if (!s) continue;
+          return s.indexOf('zh') === 0 ? 'zh-CN' : 'en';
+        }
+        return 'zh-CN';
+      }
+
+      const DICT = {
+        'zh-CN': {
+          docTitle: '404 - 页面走丢了',
+          title: '哎呀，这个页面走丢了',
+          desc: '您访问的页面可能已被移动、删除，或者暂时不可用。不妨回到主页重新出发。',
+          home: '返回主页',
+          back: '返回上一页',
+          langBtn: '中文',
+          langTitle: '切换语言 / Switch Language',
+          langMenuAria: '选择语言',
+          themeTitle: '切换亮/暗模式'
+        },
+        'en': {
+          docTitle: '404 - Page Not Found',
+          title: 'Oops, Page Not Found',
+          desc: 'The page you are looking for may have been moved, removed, or is temporarily unavailable.',
+          home: 'Back Home',
+          back: 'Go Back',
+          langBtn: 'EN',
+          langTitle: 'Switch Language / 切换语言',
+          langMenuAria: 'Choose Language',
+          themeTitle: 'Toggle Light / Dark Mode'
+        }
+      };
+
+      let activeLang = detectLang();
+
+      function closeLangMenu() {
+        if (!langPicker) return;
+        langPicker.classList.remove('open');
+        if (langTrigger) langTrigger.setAttribute('aria-expanded', 'false');
+      }
+
+      function applyLang() {
+        const t = DICT[activeLang] || DICT['zh-CN'];
+        root.setAttribute('lang', activeLang);
+        document.title = t.docTitle;
+        if (errTitle) errTitle.textContent = t.title;
+        if (errDesc) errDesc.textContent = t.desc;
+        if (goHomeLabel) goHomeLabel.textContent = t.home;
+        if (goBackLabel) goBackLabel.textContent = t.back;
+        if (langLabel) langLabel.textContent = t.langBtn;
+        if (langTrigger) {
+          langTrigger.setAttribute('title', t.langTitle);
+          langTrigger.setAttribute('aria-label', t.langTitle);
+        }
+        if (langMenu) {
+          langMenu.setAttribute('aria-label', t.langMenuAria);
+          const opts = langMenu.querySelectorAll('.lang-opt');
+          for (let i = 0; i < opts.length; i++) {
+            const selected = opts[i].getAttribute('data-lang') === activeLang;
+            opts[i].classList.toggle('active', selected);
+            opts[i].setAttribute('aria-checked', selected ? 'true' : 'false');
+          }
+        }
+        if (themeToggle) {
+          themeToggle.setAttribute('title', t.themeTitle);
+          themeToggle.setAttribute('aria-label', t.themeTitle);
+        }
+      }
+
+      if (langTrigger && langPicker && langMenu) {
+        langTrigger.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const willOpen = !langPicker.classList.contains('open');
+          closeLangMenu();
+          if (willOpen) {
+            langPicker.classList.add('open');
+            langTrigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        langMenu.addEventListener('click', function (e) {
+          const opt = e.target.closest('.lang-opt');
+          if (!opt) return;
+          const nextLang = opt.getAttribute('data-lang') === 'en' ? 'en' : 'zh-CN';
+          activeLang = nextLang;
+          applyLang();
+          closeLangMenu();
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('#langPicker')) {
+            closeLangMenu();
+          }
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeLangMenu();
+          }
+        });
+      }
+
+      if (goBackBtn) {
+        goBackBtn.addEventListener('click', function () {
+          if (history.length > 1) {
+            history.back();
+          } else {
+            window.location.href = './index.html';
+          }
+        });
+      }
+
+      function update() {
+        const hour = new Date().getHours();
+        const autoTheme = (hour >= 6 && hour < 18) ? 'light' : 'dark';
+        root.setAttribute('data-theme', manualTheme || autoTheme);
+      }
+
+      themeToggle.addEventListener('click', function () {
+        const current = root.getAttribute('data-theme');
+        manualTheme = current === 'dark' ? 'light' : 'dark';
+        update();
+      });
+
+      applyLang();
+      update();
+      setInterval(update, 60000);
+    })();
+  </script>
+</body>
+</html>

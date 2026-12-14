@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'self';">
+  <title>工具导航</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="view-home" data-ui="soft">
+  <!-- 首页专属：右上角轻量悬浮工具栏（语言切换 + 风格切换 + 昼夜切换） -->
+  <div class="top-nav">
+    <div class="theme-picker js-lang-picker">
+      <button type="button" class="nav-pill-btn js-lang-trigger" aria-haspopup="true" aria-expanded="false" title="切换语言 / Switch Language" aria-label="切换语言 / Switch Language">
+        <svg class="lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span class="js-lang-label">中文</span>
+        <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="theme-menu js-lang-menu" role="menu" aria-label="选择语言"></div>
+    </div>
+
+    <div class="theme-picker js-theme-picker">
+      <button type="button" class="nav-pill-btn js-style-trigger" aria-haspopup="true" aria-expanded="false" title="切换界面风格">
+        <span class="style-dot js-active-swatch" aria-hidden="true"></span>
+        <span class="js-active-theme-name">清雅软蓝</span>
+        <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="theme-menu js-theme-menu" role="menu" aria-label="选择界面风格"></div>
+    </div>
+
+    <button type="button" class="nav-btn js-theme-toggle" title="切换白天/黑夜" aria-label="切换白天/黑夜">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 工具页专属：独立极简顶栏（无侧边栏，彻底脱离导航页视觉） -->
+  <header class="tool-topbar" id="toolTopbar">
+    <div class="tool-topbar-inner">
+      <div class="topbar-left">
+        <a href="#home" class="topbar-back" title="返回工具导航" aria-label="返回工具导航">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>工具导航</span>
+        </a>
+        <span class="topbar-sep" aria-hidden="true">/</span>
+        <div class="topbar-current">
+          <span class="topbar-tool-icon" id="topbarToolIcon" aria-hidden="true"></span>
+          <span class="topbar-tool-name" id="topbarToolName"></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="theme-picker js-lang-picker">
+          <button type="button" class="topbar-pill-btn js-lang-trigger" aria-haspopup="true" aria-expanded="false" title="切换语言 / Switch Language" aria-label="切换语言 / Switch Language">
+            <svg class="lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span class="js-lang-label">中文</span>
+            <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="theme-menu js-lang-menu" role="menu" aria-label="选择语言"></div>
+        </div>
+
+        <div class="theme-picker js-theme-picker">
+          <button type="button" class="topbar-pill-btn js-style-trigger" aria-haspopup="true" aria-expanded="false" title="切换界面风格">
+            <span class="style-dot js-active-swatch" aria-hidden="true"></span>
+            <span class="js-active-theme-name">清雅软蓝</span>
+            <svg class="picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="theme-menu js-theme-menu" role="menu" aria-label="选择界面风格"></div>
+        </div>
+
+        <button type="button" class="topbar-icon-btn js-theme-toggle" title="切换白天/黑夜" aria-label="切换白天/黑夜">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主视图容器：首页显示门户与独立微卡片，工具页显示独立单页工作台 -->
+  <main class="view-root" id="viewContainer"></main>
+
+  <!-- 全局轻提示 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- 本地离线开源算法库（零外部联网请求） -->
+  <script src="./js/vendor/md5.min.js"></script>
+  <script src="./js/vendor/sha1.min.js"></script>
+  <script src="./js/vendor/sha256.min.js"></script>
+  <script src="./js/vendor/sha512.min.js"></script>
+  <script src="./js/vendor/otpauth.umd.min.js"></script>
+  <script src="./js/vendor/jsQR.js"></script>
+
+  <!-- 导航与工具箱底座 -->
+  <script src="./js/app.js"></script>
+
+  <!-- 工具模块列表（以后新增工具：在 js/tools/ 新建一个 js 文件并在此追加一行 script） -->
+  <script src="./js/tools/hash.js"></script>
+  <script src="./js/tools/totp.js"></script>
+  <script src="./js/tools/timestamp.js"></script>
+  <script src="./js/tools/base64.js"></script>
+</body>
+</html>
