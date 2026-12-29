@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; media-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; media-src 'none'; worker-src 'self'; form-action 'none'; base-uri 'self';">
   <title>工具导航</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/style.css?v=20261229">
 </head>
 <body class="view-home" data-ui="soft">
   <!-- 首页专属：右上角轻量悬浮工具栏（语言切换 + 风格切换 + 昼夜切换） -->
@@ -59,6 +59,12 @@
   <header class="tool-topbar" id="toolTopbar">
     <div class="tool-topbar-inner">
       <div class="topbar-left">
+        <button type="button" class="topbar-icon-btn js-sidebar-toggle" id="sidebarToggleBtn" title="收起/展开侧边导航" aria-label="收起/展开侧边导航" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+        </button>
         <a href="#home" class="topbar-back" title="返回工具导航" aria-label="返回工具导航">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -119,8 +125,36 @@
     </div>
   </header>
 
-  <!-- 主视图容器：首页显示门户与独立微卡片，工具页显示独立单页工作台 -->
-  <main class="view-root" id="viewContainer"></main>
+  <!-- 主工作区壳层：首页隐藏侧边栏，进入工具页后左侧显示可折叠导航栏（移动端为滑出抽屉） -->
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+    <aside class="tool-sidebar" id="toolSidebar" aria-label="工具导航栏">
+      <div class="tool-sidebar-inner">
+        <div class="sidebar-head">
+          <span class="sidebar-section-label js-sidebar-heading">全部工具</span>
+          <button type="button" class="sidebar-close-btn js-sidebar-close" title="关闭导航" aria-label="关闭导航">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav" aria-label="工具列表"></nav>
+        <div class="sidebar-foot">
+          <a href="#home" class="sidebar-home-link js-sidebar-home" title="返回工具导航">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            <span class="sidebar-item-label js-sidebar-home-label">返回首页</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主视图容器：首页显示门户与独立微卡片，工具页显示独立单页工作台 -->
+    <main class="view-root" id="viewContainer"></main>
+  </div>
 
   <!-- 全局轻提示 -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
@@ -134,12 +168,13 @@
   <script src="./js/vendor/jsQR.js"></script>
 
   <!-- 导航与工具箱底座 -->
-  <script src="./js/app.js"></script>
+  <script src="./js/app.js?v=20261229"></script>
 
   <!-- 工具模块列表（以后新增工具：在 js/tools/ 新建一个 js 文件并在此追加一行 script） -->
-  <script src="./js/tools/hash.js"></script>
-  <script src="./js/tools/totp.js"></script>
-  <script src="./js/tools/timestamp.js"></script>
-  <script src="./js/tools/base64.js"></script>
+  <script src="./js/tools/hash.js?v=20261229"></script>
+  <script src="./js/tools/totp.js?v=20261229"></script>
+  <script src="./js/tools/timestamp.js?v=20261229"></script>
+  <script src="./js/tools/base64.js?v=20261229"></script>
+  <script src="./js/tools/random.js?v=20261229"></script>
 </body>
 </html>

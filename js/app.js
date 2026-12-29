@@ -3,8 +3,8 @@
 
   var tools = [];
   var toolMap = Object.create(null);
-  var currentCleanup = null;
-  var currentLangUpdater = null;
+  var mountedTools = Object.create(null);
+  var homeHostEl = null;
   var currentToolId = null;
   var booted = false;
 
@@ -43,6 +43,11 @@
       emptyTools: '暂无可用工具',
       backHome: '工具导航',
       backHomeTitle: '返回工具导航',
+      sidebarHeading: '全部工具',
+      sidebarHome: '返回首页',
+      sidebarToggleTitle: '收起/展开侧边导航',
+      sidebarCloseTitle: '关闭导航',
+      sidebarAria: '工具导航栏',
       styleTriggerTitle: '切换界面风格',
       styleMenuAria: '选择界面风格',
       themeToggleTitle: '切换白天/黑夜',
@@ -60,6 +65,11 @@
       emptyTools: 'No tools available',
       backHome: 'Toolbox',
       backHomeTitle: 'Back to Toolbox',
+      sidebarHeading: 'All Tools',
+      sidebarHome: 'Back Home',
+      sidebarToggleTitle: 'Toggle Tool Sidebar',
+      sidebarCloseTitle: 'Close Navigation',
+      sidebarAria: 'Tool Sidebar',
       styleTriggerTitle: 'Switch UI Theme',
       styleMenuAria: 'Choose UI Theme',
       themeToggleTitle: 'Toggle Light / Dark Mode',
@@ -180,7 +190,8 @@
       hash: 'left',
       totp: 'top',
       timestamp: 'left',
-      base64: 'left'
+      base64: 'left',
+      random: 'left'
     }
   };
 
@@ -351,11 +362,13 @@
   function setToolLayout(toolId, layoutId) {
     if (!isValidLayout(layoutId)) return;
     TOOLBOX_CONFIG.toolLayouts[toolId] = layoutId;
-    var activeWb = document.querySelector('#toolMountNode .tool-workbench');
-    if (activeWb && activeWb.getAttribute('data-tool-id') === toolId) {
+    var rec = mountedTools[toolId];
+    if (!rec || !rec.el) return;
+    var activeWb = rec.el.querySelector('.tool-workbench');
+    if (activeWb) {
       activeWb.setAttribute('data-layout', layoutId);
     }
-    var switcher = document.querySelector('#toolMountNode .js-layout-switcher[data-tool-id="' + toolId + '"]');
+    var switcher = rec.el.querySelector('.js-layout-switcher');
     if (switcher) {
       var btns = switcher.querySelectorAll('.layout-btn');
       for (var i = 0; i < btns.length; i++) {
@@ -404,20 +417,22 @@
     });
   }
 
-  function refreshActiveLayoutSwitcher() {
-    var switcher = document.querySelector('#toolMountNode .js-layout-switcher');
-    if (!switcher) return;
-    switcher.setAttribute('aria-label', appText('layoutAria'));
-    var btns = switcher.querySelectorAll('.layout-btn');
-    for (var i = 0; i < btns.length; i++) {
-      var optId = btns[i].getAttribute('data-layout-opt');
-      for (var j = 0; j < LAYOUT_OPTIONS.length; j++) {
-        if (LAYOUT_OPTIONS[j].id === optId) {
-          var opt = LAYOUT_OPTIONS[j];
-          btns[i].setAttribute('title', isEn() ? opt.titleEn : opt.title);
-          var span = btns[i].querySelector('span');
-          if (span) span.textContent = isEn() ? opt.labelEn : opt.label;
-          break;
+  function refreshAllLayoutSwitchers() {
+    var switchers = document.querySelectorAll('#viewContainer .js-layout-switcher');
+    for (var s = 0; s < switchers.length; s++) {
+      var switcher = switchers[s];
+      switcher.setAttribute('aria-label', appText('layoutAria'));
+      var btns = switcher.querySelectorAll('.layout-btn');
+      for (var i = 0; i < btns.length; i++) {
+        var optId = btns[i].getAttribute('data-layout-opt');
+        for (var j = 0; j < LAYOUT_OPTIONS.length; j++) {
+          if (LAYOUT_OPTIONS[j].id === optId) {
+            var opt = LAYOUT_OPTIONS[j];
+            btns[i].setAttribute('title', isEn() ? opt.titleEn : opt.title);
+            var span = btns[i].querySelector('span');
+            if (span) span.textContent = isEn() ? opt.labelEn : opt.label;
+            break;
+          }
         }
       }
     }
@@ -443,6 +458,7 @@
     };
     tools.push(normalized);
     toolMap[normalized.id] = normalized;
+    if (booted) renderToolSidebar();
   }
 
   // 昼夜模式与多套 UI 风格切换（仅驻留当前页面内存，不写入本地存储）
@@ -548,6 +564,53 @@
     }
   }
 
+  function isMobileSidebarViewport() {
+    return typeof window !== 'undefined' && window.innerWidth <= 900;
+  }
+
+  function closeMobileDrawer() {
+    document.body.classList.remove('sidebar-drawer-open');
+    syncSidebarToggleAria();
+  }
+
+  function syncSidebarToggleAria() {
+    var btn = document.getElementById('sidebarToggleBtn');
+    if (!btn) return;
+    var expanded = isMobileSidebarViewport()
+      ? document.body.classList.contains('sidebar-drawer-open')
+      : !document.body.classList.contains('sidebar-collapsed');
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+
+  function renderToolSidebar() {
+    var nav = document.getElementById('sidebarNav');
+    if (!nav) return;
+    nav.setAttribute('aria-label', appText('toolsListAria'));
+    nav.innerHTML = tools.map(function (t) {
+      var name = toolText(t, 'name');
+      var isActive = t.id === currentToolId;
+      return (
+        '<a href="#' + encodeURIComponent(t.id) + '" class="sidebar-link' + (isActive ? ' active' : '') + '"' +
+          ' data-tool-id="' + escapeHtml(t.id) + '"' +
+          ' title="' + escapeHtml(name) + '"' +
+          (isActive ? ' aria-current="page"' : '') + '>' +
+          '<span class="sidebar-item-icon" aria-hidden="true">' + t.icon + '</span>' +
+          '<span class="sidebar-item-label">' + escapeHtml(name) + '</span>' +
+        '</a>'
+      );
+    }).join('');
+  }
+
+  function syncSidebarActive() {
+    var links = document.querySelectorAll('#sidebarNav .sidebar-link');
+    for (var i = 0; i < links.length; i++) {
+      var isActive = links[i].getAttribute('data-tool-id') === currentToolId;
+      links[i].classList.toggle('active', isActive);
+      if (isActive) links[i].setAttribute('aria-current', 'page');
+      else links[i].removeAttribute('aria-current');
+    }
+  }
+
   function syncChromeLang() {
     document.documentElement.setAttribute('lang', activeLang);
 
@@ -581,10 +644,35 @@
       if (backSpan) backSpan.textContent = appText('backHome');
     }
 
+    var sidebarEl = document.getElementById('toolSidebar');
+    if (sidebarEl) sidebarEl.setAttribute('aria-label', appText('sidebarAria'));
+
+    var sbHeading = document.querySelector('.js-sidebar-heading');
+    if (sbHeading) sbHeading.textContent = appText('sidebarHeading');
+
+    var sbHome = document.querySelector('.js-sidebar-home');
+    if (sbHome) sbHome.setAttribute('title', appText('backHomeTitle'));
+
+    var sbHomeLabel = document.querySelector('.js-sidebar-home-label');
+    if (sbHomeLabel) sbHomeLabel.textContent = appText('sidebarHome');
+
+    var sbToggle = document.getElementById('sidebarToggleBtn');
+    if (sbToggle) {
+      sbToggle.setAttribute('title', appText('sidebarToggleTitle'));
+      sbToggle.setAttribute('aria-label', appText('sidebarToggleTitle'));
+    }
+
+    var sbClose = document.querySelector('.js-sidebar-close');
+    if (sbClose) {
+      sbClose.setAttribute('title', appText('sidebarCloseTitle'));
+      sbClose.setAttribute('aria-label', appText('sidebarCloseTitle'));
+    }
+
+    renderToolSidebar();
     syncLangMenus();
     renderThemeMenus();
     applyUiTheme(activeUiTheme);
-    refreshActiveLayoutSwitcher();
+    refreshAllLayoutSwitchers();
   }
 
   function setLang(nextLang) {
@@ -593,11 +681,22 @@
     activeLang = normalized;
     syncChromeLang();
 
-    var container = document.getElementById('viewContainer');
+    if (homeHostEl) {
+      renderHome(homeHostEl);
+    }
+
+    for (var id in mountedTools) {
+      if (Object.prototype.hasOwnProperty.call(mountedTools, id)) {
+        var rec = mountedTools[id];
+        if (rec && typeof rec.langUpdater === 'function') {
+          rec.langUpdater(activeLang);
+        }
+      }
+    }
+
     var tool = currentToolId ? toolMap[currentToolId] : null;
     if (!tool) {
       document.title = appText('siteTitle');
-      if (container) renderHome(container);
       return;
     }
 
@@ -605,12 +704,6 @@
     document.title = tName + ' · ' + appText('siteTitle');
     var topbarToolName = document.getElementById('topbarToolName');
     if (topbarToolName) topbarToolName.textContent = tName;
-
-    if (typeof currentLangUpdater === 'function') {
-      currentLangUpdater(activeLang);
-    } else {
-      renderRoute();
-    }
   }
 
   function initTheme() {
@@ -694,8 +787,50 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         closeAllMenus();
+        closeMobileDrawer();
       }
     });
+
+    var sbToggleBtn = document.getElementById('sidebarToggleBtn');
+    if (sbToggleBtn) {
+      sbToggleBtn.addEventListener('click', function () {
+        closeAllMenus();
+        if (isMobileSidebarViewport()) {
+          document.body.classList.toggle('sidebar-drawer-open');
+        } else {
+          document.body.classList.toggle('sidebar-collapsed');
+        }
+        syncSidebarToggleAria();
+      });
+    }
+
+    var sbCloseBtn = document.querySelector('.js-sidebar-close');
+    if (sbCloseBtn) {
+      sbCloseBtn.addEventListener('click', closeMobileDrawer);
+    }
+
+    var sbBackdrop = document.getElementById('sidebarBackdrop');
+    if (sbBackdrop) {
+      sbBackdrop.addEventListener('click', closeMobileDrawer);
+    }
+
+    var sbNav = document.getElementById('sidebarNav');
+    if (sbNav) {
+      sbNav.addEventListener('click', function (e) {
+        if (e.target.closest('.sidebar-link')) {
+          closeMobileDrawer();
+        }
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      if (!isMobileSidebarViewport() && document.body.classList.contains('sidebar-drawer-open')) {
+        document.body.classList.remove('sidebar-drawer-open');
+      }
+      syncSidebarToggleAria();
+    });
+
+    syncSidebarToggleAria();
   }
 
   // 渲染新版首页导航门户（简洁品牌形象 + 独立间距微卡片网格）
@@ -736,15 +871,39 @@
       '</div>';
   }
 
-  // 路由切换（#home 或空为导航主页；#hash / #totp / #timestamp / #base64 进入对应独立工具工作台）
+  function deactivateCurrentTool() {
+    if (currentToolId && mountedTools[currentToolId]) {
+      var prev = mountedTools[currentToolId];
+      prev.el.style.display = 'none';
+      if (typeof prev.deactivate === 'function') {
+        try { prev.deactivate(); } catch (e) {}
+      }
+    }
+  }
+
+  function disposeAllTools() {
+    for (var id in mountedTools) {
+      if (Object.prototype.hasOwnProperty.call(mountedTools, id)) {
+        var rec = mountedTools[id];
+        if (rec && typeof rec.cleanup === 'function') {
+          try { rec.cleanup(); } catch (e) {}
+        }
+        if (rec && rec.el) {
+          rec.el.innerHTML = '';
+          if (rec.el.parentNode) {
+            rec.el.parentNode.removeChild(rec.el);
+          }
+        }
+      }
+    }
+    mountedTools = Object.create(null);
+    currentToolId = null;
+  }
+
+  // 路由切换（Keep-Alive 内存保活：切工具保留数据，刷新/关闭标签页自动彻底销毁）
   function renderRoute() {
     closeAllMenus();
-
-    currentLangUpdater = null;
-    if (typeof currentCleanup === 'function') {
-      try { currentCleanup(); } catch (e) {}
-      currentCleanup = null;
-    }
+    closeMobileDrawer();
 
     var rawHash = (window.location.hash || '').replace(/^#/, '');
     var routeId = '';
@@ -757,13 +916,30 @@
     if (!container) return;
 
     if (!tool) {
+      deactivateCurrentTool();
       currentToolId = null;
       document.title = appText('siteTitle');
       document.body.classList.remove('view-tool');
       document.body.classList.add('view-home');
-      renderHome(container);
+      syncSidebarActive();
+
+      if (!homeHostEl) {
+        homeHostEl = document.createElement('div');
+        homeHostEl.id = 'homeHost';
+        homeHostEl.style.width = '100%';
+        container.appendChild(homeHostEl);
+      }
+      renderHome(homeHostEl);
+      homeHostEl.style.display = 'block';
       window.scrollTo(0, 0);
       return;
+    }
+
+    if (currentToolId && currentToolId !== tool.id) {
+      deactivateCurrentTool();
+    }
+    if (homeHostEl) {
+      homeHostEl.style.display = 'none';
     }
 
     currentToolId = tool.id;
@@ -771,32 +947,71 @@
     document.title = tName + ' · ' + appText('siteTitle');
     document.body.classList.remove('view-home');
     document.body.classList.add('view-tool');
+    syncSidebarActive();
+    syncSidebarToggleAria();
 
     if (topbarToolName) topbarToolName.textContent = tName;
     if (topbarToolIcon) topbarToolIcon.innerHTML = tool.icon || '';
 
-    container.innerHTML = '<div class="tool-page tool-page--' + escapeHtml(tool.id) + '" id="toolMountNode"></div>';
-
-    var mountNode = document.getElementById('toolMountNode');
-    var cleanup = tool.mount(mountNode, {
-      escapeHtml: escapeHtml,
-      copyText: copyText,
-      showToast: showToast,
-      formatBytes: formatBytes,
-      getLang: getLang,
-      isEn: isEn,
-      t: tDict,
-      applyI18n: applyI18n,
-      onLangChange: function (fn) {
-        currentLangUpdater = typeof fn === 'function' ? fn : null;
-      },
-      setupLayout: function (slotEl, workbenchEl) {
-        setupLayout(tool.id, slotEl, workbenchEl);
+    var existing = mountedTools[tool.id];
+    if (existing) {
+      existing.el.style.display = 'flex';
+      if (typeof existing.activate === 'function') {
+        try { existing.activate(); } catch (e) {}
       }
-    });
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    var mountNode = document.createElement('div');
+    mountNode.className = 'tool-page tool-page--' + tool.id;
+    mountNode.setAttribute('data-mounted-tool', tool.id);
+    container.appendChild(mountNode);
+
+    var rec = {
+      el: mountNode,
+      cleanup: null,
+      langUpdater: null,
+      activate: null,
+      deactivate: null
+    };
+    mountedTools[tool.id] = rec;
+
+    var cleanup;
+    try {
+      cleanup = tool.mount(mountNode, {
+        escapeHtml: escapeHtml,
+        copyText: copyText,
+        showToast: showToast,
+        formatBytes: formatBytes,
+        getLang: getLang,
+        isEn: isEn,
+        t: tDict,
+        applyI18n: applyI18n,
+        isActive: function () {
+          return currentToolId === tool.id;
+        },
+        onLangChange: function (fn) {
+          rec.langUpdater = typeof fn === 'function' ? fn : null;
+        },
+        onActivate: function (fn) {
+          rec.activate = typeof fn === 'function' ? fn : null;
+        },
+        onDeactivate: function (fn) {
+          rec.deactivate = typeof fn === 'function' ? fn : null;
+        },
+        setupLayout: function (slotEl, workbenchEl) {
+          setupLayout(tool.id, slotEl, workbenchEl);
+        }
+      });
+    } catch (err) {
+      delete mountedTools[tool.id];
+      if (mountNode.parentNode) mountNode.parentNode.removeChild(mountNode);
+      throw err;
+    }
 
     if (typeof cleanup === 'function') {
-      currentCleanup = cleanup;
+      rec.cleanup = cleanup;
     }
     window.scrollTo(0, 0);
   }
@@ -806,6 +1021,12 @@
     booted = true;
     initTheme();
     window.addEventListener('hashchange', renderRoute);
+    window.addEventListener('pagehide', disposeAllTools);
+    window.addEventListener('pageshow', function (e) {
+      if (e && e.persisted) {
+        renderRoute();
+      }
+    });
     renderRoute();
   }
 

@@ -235,7 +235,7 @@
       'text/plain': 'txt',
       'application/json': 'json'
     };
-    return map[mime] || 'bin';
+    return Object.prototype.hasOwnProperty.call(map, mime) ? map[mime] : 'bin';
   }
 
   function isSafeRasterPreviewMime(mime) {
@@ -356,7 +356,7 @@
                     '<button type="button" class="btn btn-sm" id="b64ClearTextBtn" data-i18n="clear"></button>' +
                   '</div>' +
                 '</div>' +
-                '<textarea id="b64TextInput" class="textarea mono b64-textarea" spellcheck="false"></textarea>' +
+                '<textarea id="b64TextInput" class="textarea mono b64-textarea" autocomplete="off" spellcheck="false"></textarea>' +
               '</div>' +
             '</div>' +
 
@@ -419,7 +419,7 @@
               '<button type="button" class="btn btn-sm" id="b64ClearRestoreBtn" data-i18n="clear"></button>' +
             '</div>' +
 
-            '<textarea id="b64RestoreInput" class="textarea mono b64-textarea-restore" data-i18n-placeholder="restorePh" spellcheck="false"></textarea>' +
+            '<textarea id="b64RestoreInput" class="textarea mono b64-textarea-restore" data-i18n-placeholder="restorePh" autocomplete="off" spellcheck="false"></textarea>' +
 
             '<div id="b64RestoreStatus" style="margin-top:1.2vh;display:none;"></div>' +
 
@@ -674,8 +674,8 @@
         restoreStatus.style.display = 'none';
         var mime = res.mime || detectMagicMime(res.bytes);
         var ext = extForMime(mime);
-        var blob = new Blob([res.bytes], { type: mime });
-        var dlUrl = URL.createObjectURL(blob);
+        var dlBlob = new Blob([res.bytes], { type: 'application/octet-stream' });
+        var dlUrl = URL.createObjectURL(dlBlob);
         state.decodedFileBlobUrl = dlUrl;
         downloadDecodedLink.href = dlUrl;
         downloadDecodedLink.download = 'decoded.' + ext;
@@ -686,7 +686,8 @@
           '<span class="tag-pill">' + helpers.escapeHtml(t('tagExt', { ext: ext })) + '</span>';
 
         if (isSafeRasterPreviewMime(mime)) {
-          var imgUrl = URL.createObjectURL(blob);
+          var imgBlob = new Blob([res.bytes], { type: mime });
+          var imgUrl = URL.createObjectURL(imgBlob);
           state.decodedPreviewUrl = imgUrl;
           var img = document.createElement('img');
           img.src = imgUrl;

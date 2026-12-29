@@ -763,7 +763,7 @@
       }
 
       function onVisibilityChange() {
-        if (document.hidden) {
+        if (document.hidden || (helpers.isActive && !helpers.isActive())) {
           stopTimer();
         } else {
           tickLive();
@@ -871,6 +871,16 @@
       });
 
       document.addEventListener('visibilitychange', onVisibilityChange);
+
+      if (helpers.onDeactivate) helpers.onDeactivate(stopTimer);
+      if (helpers.onActivate) {
+        helpers.onActivate(function () {
+          if (!document.hidden && !state.livePaused) {
+            tickLive();
+            startTimer();
+          }
+        });
+      }
 
       helpers.onLangChange(function () {
         helpers.applyI18n(container, DICT);
